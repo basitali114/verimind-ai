@@ -20,7 +20,7 @@ Every answer includes:
 
 ## Live Demo Screenshot
 
-![VeriMind AI UI](https://github.com/YOUR_USERNAME/verimind-ai/raw/main/docs/screenshot.png)
+![VeriMind AI UI](https://github.com/basitali114/verimind-ai/raw/main/docs/screenshot.png)
 
 ---
 
@@ -64,7 +64,7 @@ Scores + Answer → rendered in UI
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/YOUR_USERNAME/verimind-ai.git
+git clone https://github.com/basitali114/verimind-ai.git
 cd verimind-ai
 pip install -r requirements.txt
 ```
