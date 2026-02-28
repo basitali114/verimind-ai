@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+faiss-cpu
+sentence-transformers
+google-genai
+python-dotenv
+pydantic
+aiofiles

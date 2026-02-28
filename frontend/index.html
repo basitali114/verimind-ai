@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriMind AI — Trust-Verified Intelligence</title>
+  <meta name="description" content="VeriMind AI is a multi-layer verified AI engine with RAG grounding, confidence scoring, bias detection, and risk assessment." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- ===== TOP NAV ===== -->
+  <header class="nav">
+    <div class="nav-brand">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="url(#g1)" stroke-width="2"/>
+          <path d="M9 14l3.5 3.5L19 10" stroke="url(#g2)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="9" y1="10" x2="19" y2="18" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-name">VeriMind<span class="brand-ai">AI</span></span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" id="tab-query" onclick="switchTab('query')">Query</button>
+      <button class="tab-btn" id="tab-history" onclick="switchTab('history')">History</button>
+      <button class="tab-btn" id="tab-admin" onclick="switchTab('admin')">Admin</button>
+    </nav>
+    <div class="nav-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">Ready</span>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="app-layout">
+
+    <!-- ==== QUERY TAB ==== -->
+    <section class="tab-pane active" id="pane-query">
+      <!-- Left: Query Input + Response -->
+      <div class="col-left">
+        <div class="query-box glass-card">
+          <div class="query-header">
+            <h1 class="query-title">Ask VeriMind</h1>
+            <p class="query-subtitle">Multi-layer verified answers · RAG grounded · Fully audited</p>
+          </div>
+          <div class="input-area">
+            <textarea
+              id="question-input"
+              class="question-textarea"
+              placeholder="What would you like to verify? e.g. 'What is AI hallucination and how does RAG help?'"
+              rows="4"
+            ></textarea>
+            <button class="ask-btn" id="ask-btn" onclick="askQuestion()">
+              <span id="ask-btn-text">Verify & Answer</span>
+              <div class="btn-spinner hidden" id="btn-spinner"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Response Card -->
+        <div class="response-card glass-card hidden" id="response-card">
+          <div class="response-header">
+            <div class="response-label">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="7" stroke="#6366f1" stroke-width="1.5"/>
+                <path d="M5 8l2 2 4-4" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              TruthLayer Response
+            </div>
+            <span class="response-timestamp" id="response-time"></span>
+          </div>
+          <div class="response-body" id="response-body"></div>
+        </div>
+      </div>
+
+      <!-- Right: Score Panel + Sources -->
+      <div class="col-right" id="score-panel">
+        <!-- Confidence Ring -->
+        <div class="score-card glass-card">
+          <div class="score-card-title">Confidence</div>
+          <div class="ring-wrapper">
+            <svg class="score-ring" viewBox="0 0 100 100" width="120" height="120">
+              <circle class="ring-bg" cx="50" cy="50" r="42" />
+              <circle class="ring-fill ring-confidence" id="ring-confidence" cx="50" cy="50" r="42"
+                stroke-dasharray="264"
+                stroke-dashoffset="264"
+              />
+            </svg>
+            <div class="ring-label">
+              <span class="ring-value" id="val-confidence">—</span>
+              <span class="ring-unit">/ 100</span>
+            </div>
+          </div>
+          <div class="score-tag" id="tag-confidence">—</div>
+        </div>
+
+        <!-- Risk Score -->
+        <div class="score-card glass-card">
+          <div class="score-card-title">Risk Score</div>
+          <div class="bar-score-wrap">
+            <div class="bar-track">
+              <div class="bar-fill bar-risk" id="bar-risk" style="width:0%"></div>
+            </div>
+            <span class="bar-value" id="val-risk">—</span>
+          </div>
+          <div class="score-detail" id="detail-legal"></div>
+        </div>
+
+        <!-- Bias Score -->
+        <div class="score-card glass-card">
+          <div class="score-card-title">Bias Index</div>
+          <div class="bar-score-wrap">
+            <div class="bar-track">
+              <div class="bar-fill bar-bias" id="bar-bias" style="width:0%"></div>
+            </div>
+            <span class="bar-value" id="val-bias">—</span>
+          </div>
+          <div class="score-detail" id="detail-bias"></div>
+        </div>
+
+        <!-- Factual Score -->
+        <div class="score-card glass-card">
+          <div class="score-card-title">Factual Grounding</div>
+          <div class="bar-score-wrap">
+            <div class="bar-track">
+              <div class="bar-fill bar-factual" id="bar-factual" style="width:0%"></div>
+            </div>
+            <span class="bar-value" id="val-factual">—</span>
+          </div>
+        </div>
+
+        <!-- Sources -->
+        <div class="sources-card glass-card" id="sources-card">
+          <div class="score-card-title">Retrieved Sources</div>
+          <ul class="sources-list" id="sources-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==== HISTORY TAB ==== -->
+    <section class="tab-pane" id="pane-history">
+      <div class="full-col">
+        <div class="glass-card">
+          <div class="section-header">
+            <h2 class="section-title">Query History</h2>
+            <button class="refresh-btn" onclick="loadHistory()">↻ Refresh</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="empty-state">Submit a question to see history here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==== ADMIN TAB ==== -->
+    <section class="tab-pane" id="pane-admin">
+      <div class="full-col">
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card glass-card" id="stat-total">
+            <div class="stat-value">—</div>
+            <div class="stat-label">Total Queries</div>
+          </div>
+          <div class="stat-card glass-card" id="stat-confidence">
+            <div class="stat-value">—</div>
+            <div class="stat-label">Avg Confidence</div>
+          </div>
+          <div class="stat-card glass-card" id="stat-risk">
+            <div class="stat-value">—</div>
+            <div class="stat-label">Avg Risk Score</div>
+          </div>
+          <div class="stat-card glass-card" id="stat-flagged">
+            <div class="stat-value">—</div>
+            <div class="stat-label">Flagged Responses</div>
+          </div>
+        </div>
+
+        <!-- Audit Logs -->
+        <div class="glass-card" style="margin-top:1.5rem">
+          <div class="section-header">
+            <h2 class="section-title">Audit Log</h2>
+            <button class="refresh-btn" onclick="loadAdmin()">↻ Refresh</button>
+          </div>
+          <div class="audit-log" id="audit-log">
+            <p class="empty-state">Switch to Admin tab to load logs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
